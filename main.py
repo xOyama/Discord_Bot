@@ -15,7 +15,7 @@ logging.basicConfig(
 )
 
 from music import Music
-from youtube_notifications import check_for_new_videos
+# from youtube_notifications import check_for_new_videos  # disabled: video notifications off
 from rust_integration import (
     rust_socket,
     track_player_inactivity,
@@ -186,7 +186,7 @@ async def on_ready():
             type=discord.ActivityType.watching, name="You from above"
         )
     )
-    check_for_new_videos.start(client)
+    # check_for_new_videos.start(client)  # disabled: don't post videos to servers/channels
 
 
 async def check_lol_stats_loop(client):

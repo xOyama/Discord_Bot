@@ -78,7 +78,7 @@ class MusicPlayer:
 	async def player_loop(self):
 		await self.bot.wait_until_ready()
 
-		while not self.bot.is_closed:
+		while not self.bot.is_closed():
 			self.next.clear()
 
 			try:
