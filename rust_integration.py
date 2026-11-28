@@ -17,12 +17,14 @@ grid_size = 150
 total_afk_seconds = 0
 afk_start_time = None
 
+
 def int_to_column_letter(n):
 	string = ""
 	while n > 0:
 		n, remainder = divmod(n - 1, 26)
 		string = chr(65 + remainder) + string
 	return string
+
 
 async def connect_rust():
 	global rust_socket, small_oil_rig_pos, large_oil_rig_pos
@@ -31,7 +33,7 @@ async def connect_rust():
 			os.getenv("RUST_SERVER_IP"),
 			int(os.getenv("RUST_SERVER_PORT")),
 			int(os.getenv("STEAM_ID")),
-			int(os.getenv("PLAYERTOKEN"))
+			int(os.getenv("PLAYERTOKEN")),
 		)
 		rust_socket = RustSocket(server_details)
 		await rust_socket.connect()
@@ -40,18 +42,20 @@ async def connect_rust():
 		map_info = await rust_socket.get_map_info()
 		print("All monuments:")
 		for monument in map_info.monuments:
-			print(f'{monument.token}: X: {monument.x:.2f}, Y: {monument.y:.2f}')
+			print(f"{monument.token}: X: {monument.x:.2f}, Y: {monument.y:.2f}")
 	except Exception as e:
-			logging.error(f"❌ Unexpected error in connect_rust: {str(e)}")
+		logging.error(f"❌ Unexpected error in connect_rust: {str(e)}")
+
 
 def print_oil_rigs():
 	global small_oil_rig_pos, large_oil_rig_pos
 	if small_oil_rig_pos:
-		print(f'Small oil rig @ {small_oil_rig_pos}')
+		print(f"Small oil rig @ {small_oil_rig_pos}")
 	if large_oil_rig_pos:
-		print(f'Large oil rig @ {large_oil_rig_pos}')
+		print(f"Large oil rig @ {large_oil_rig_pos}")
 	if not small_oil_rig_pos and not large_oil_rig_pos:
 		print("No oil rigs found")
+
 
 async def track_player_inactivity(steam_id, client):
 	global total_afk_seconds, afk_start_time
@@ -87,6 +91,7 @@ async def track_player_inactivity(steam_id, client):
 		except Exception as e:
 			await asyncio.sleep(5)
 
+
 def get_afk_time():
 	global total_afk_seconds
 	hours = total_afk_seconds // 3600
@@ -101,11 +106,14 @@ def get_afk_time():
 		parts.append(f"{int(secs)} Secs")
 	return "he's been afk for " + " ".join(parts)
 
+
 async def handle_afk_message_command(message):
 	await message.channel.send(get_afk_time())
 
+
 async def handle_afk_slash_command(interaction):
 	await interaction.response.send_message(get_afk_time())
+
 
 async def listen_rust_chat(client):
 	while True:
@@ -131,6 +139,7 @@ async def listen_rust_chat(client):
 			logging.error(f"Unexpected error: {str(e)}")
 			await asyncio.sleep(5)
 
+
 async def monitor_team_status(client):
 	global previous_team_state
 	while True:
@@ -155,6 +164,7 @@ async def monitor_team_status(client):
 			logging.error(f"Error in team monitor: {str(e)}")
 			await asyncio.sleep(10)
 
+
 async def handle_team_death(victim, client):
 	try:
 		x, y = victim.x, victim.y
@@ -167,6 +177,7 @@ async def handle_team_death(victim, client):
 	except Exception as e:
 		logging.error(f"Error handling death: {str(e)}")
 
+
 def world_position_to_grid(x, y):
 	max_grids = int(map_size / grid_size)
 
@@ -177,6 +188,7 @@ def world_position_to_grid(x, y):
 	row_number = max_grids - r
 
 	return f"{column_letter}{row_number}"
+
 
 async def handle_rust_time_command(client):
 	try:
@@ -190,6 +202,7 @@ async def handle_rust_time_command(client):
 
 	except Exception as e:
 		logging.error(f"Game time handler error: {str(e)}")
+
 
 async def handle_rust_afk_command(client):
 	try:
